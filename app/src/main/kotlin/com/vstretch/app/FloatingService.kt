@@ -58,7 +58,7 @@ class FloatingService : Service() {
             buildOverlay(); running = true
             if (prefs.volHide) registerKeys()
             onState?.invoke()
-        } else { toast("Chưa cấp quyền cửa sổ nổi"); stopSelf() }
+        } else { toast("Belum diberi izin jendela mengambang"); stopSelf() }
     }
 
     override fun onStartCommand(i: Intent?, f: Int, id: Int): Int {
@@ -97,18 +97,18 @@ class FloatingService : Service() {
 
     private fun startFg() {
         val nm = getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel("float", "Cửa sổ nổi StretchX", NotificationManager.IMPORTANCE_LOW))
+        nm.createNotificationChannel(NotificationChannel("float", "Jendela Mengambang StretchX", NotificationManager.IMPORTANCE_LOW))
         fun pi(a: String) = PendingIntent.getService(
             this, a.hashCode(), Intent(this, FloatingService::class.java).setAction(a),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
         val n = Notification.Builder(this, "float")
             .setSmallIcon(R.drawable.ic_stat)
-            .setContentTitle("StretchX đang chạy")
-            .setContentText("Bong bóng nổi đang bật")
-            .addAction(Notification.Action.Builder(Icon.createWithResource(this, android.R.drawable.ic_menu_revert), "Reset màn hình", pi(ACTION_RESET)).build())
-            .addAction(Notification.Action.Builder(Icon.createWithResource(this, android.R.drawable.ic_menu_view), "Ẩn/Hiện", pi(ACTION_TOGGLE)).build())
-            .addAction(Notification.Action.Builder(Icon.createWithResource(this, android.R.drawable.ic_menu_close_clear_cancel), "Tắt", pi(ACTION_STOP)).build())
+            .setContentTitle("StretchX sedang berjalan")
+            .setContentText("Gelembung mengambang sedang aktif")
+            .addAction(Notification.Action.Builder(Icon.createWithResource(this, android.R.drawable.ic_menu_revert), "Reset layar", pi(ACTION_RESET)).build())
+            .addAction(Notification.Action.Builder(Icon.createWithResource(this, android.R.drawable.ic_menu_view), "Sembunyikan/Tampilkan", pi(ACTION_TOGGLE)).build())
+            .addAction(Notification.Action.Builder(Icon.createWithResource(this, android.R.drawable.ic_menu_close_clear_cancel), "Matikan", pi(ACTION_STOP)).build())
             .setOngoing(true)
             .build()
         if (Build.VERSION.SDK_INT >= 29) startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
@@ -152,12 +152,12 @@ class FloatingService : Service() {
             addView(row(dirBtn))
             addView(infoTv.apply { setPadding(0, dp(8), 0, 0) })
         }
-        val more = Ui.tv(this, "CHI TIẾT ▾", 10f, Ui.DIM, true).apply {
+        val more = Ui.tv(this, "DETAIL ▾", 10f, Ui.DIM, true).apply {
             gravity = Gravity.CENTER; letterSpacing = 0.1f; setPadding(0, dp(8), 0, dp(2))
             setOnClickListener {
                 val show = extra.visibility != View.VISIBLE
                 extra.visibility = if (show) View.VISIBLE else View.GONE
-                text = if (show) "THU GỌN ▴" else "CHI TIẾT ▾"
+                text = if (show) "SEMBUNYIKAN ▴" else "DETAIL ▾"
                 h.postDelayed({ clamp() }, 80)
             }
         }
@@ -247,7 +247,7 @@ class FloatingService : Service() {
     private fun toggleHidden() {
         hidden = !hidden
         root?.visibility = if (hidden) View.GONE else View.VISIBLE
-        if (hidden) toast("Đã ẩn bong bóng — nhấn đúp Volume − hoặc nút Ẩn/Hiện ở thông báo để hiện lại")
+        if (hidden) toast("Gelembung sudah disembunyikan — tekan Volume − dua kali atau tombol Sembunyikan/Tampilkan di notifikasi untuk menampilkan lagi")
     }
 
     /** Nghe nhấn đúp Volume − (tiến trình shell Shizuku) để ẩn/hiện bong bóng. */
@@ -265,7 +265,7 @@ class FloatingService : Service() {
         Shizu.call({ it.setKeyListener(null) }) {}
     }
 
-    private fun dirLabel() = if (prefs.wide) "Hướng: Rộng" else "Hướng: Hẹp"
+    private fun dirLabel() = if (prefs.wide) "Arah: Lebar" else "Arah: Sempit"
 
     private fun toggle() {
         panel.visibility = if (panel.visibility == View.VISIBLE) View.GONE else View.VISIBLE
@@ -290,16 +290,16 @@ class FloatingService : Service() {
         dirBtn.text = dirLabel()
         refreshChips()
         val p = Engine.planFor(this, prefs.k, prefs.wide, prefs.res)
-        infoTv.text = if (p == null) "Chưa đọc được thông tin máy"
+        infoTv.text = if (p == null) "Info perangkat belum terbaca"
         else "${p.vl}×${p.vs} (${DeviceInfo.aspectLabel(p.vl, p.vs)}) · " +
-            (if (prefs.fill && !p.isDefault) "lấp đầy ${fmtK(p.k)}" else "viền ≈${"%.0f".format(p.barPct)}%") +
-            " · tối đa ${fmtK(p.maxK)}"
+            (if (prefs.fill && !p.isDefault) "isi penuh ${fmtK(p.k)}" else "bezel ≈${"%.0f".format(p.barPct)}%") +
+            " · maks ${fmtK(p.maxK)}"
     }
 
     private fun applyK(k: Float) {
         prefs.k = k
         Actions.applyManual(this, k, prefs.wide, prefs.res, "float") { m ->
-            if (m.startsWith("ERR") || m.startsWith("Cần") || m.contains("⚠")) toast(m)
+            if (m.startsWith("ERR") || m.startsWith("Perlu") || m.contains("⚠")) toast(m)
             syncUi(); h.postDelayed({ clamp() }, 700)
         }
     }

@@ -28,9 +28,9 @@ object Sf {
     @Volatile private var watchRun = false
 
     private var token: IBinder? = null
-    private var tokenHow = "chưa lấy"
-    private var applyHow = "chưa áp dụng"
-    private var lastInfo = "chưa áp dụng lần nào"
+    private var tokenHow = "belum diambil"
+    private var applyHow = "belum diterapkan"
+    private var lastInfo = "belum pernah diterapkan"
     private var lastErr = ""
     private var applyCount = 0
 
@@ -41,15 +41,15 @@ object Sf {
 
     /** fill=true: kéo giãn lấp đầy panel và canh gác. fill=false: trả về phép chiếu mặc định (giữ tỉ lệ) rồi dừng canh gác. */
     fun set(lnW: Int, lnH: Int, pw: Int, ph: Int, fill: Boolean): String {
-        if (lnW <= 0 || lnH <= 0 || pw <= 0 || ph <= 0) return "ERR: kích thước không hợp lệ ($lnW×$lnH / $pw×$ph)"
+        if (lnW <= 0 || lnH <= 0 || pw <= 0 || ph <= 0) return "ERR: ukuran tidak valid ($lnW×$lnH / $pw×$ph)"
         val c = Cfg(lnW, lnH, pw, ph)
         if (!fill) {
             synchronized(lock) { stopWatch(); cfg = null }
             val r = synchronized(lock) { applyNow(c, fill = false, force = true) }
-            return if (r.startsWith("ERR")) r else "OK: đã trả về hiển thị mặc định ($r)"
+            return if (r.startsWith("ERR")) r else "OK: sudah dikembalikan ke tampilan default ($r)"
         }
         // `wm size` vừa chạy xong có thể chưa kịp có hiệu lực -> chờ tối đa ~2 giây cho kích thước logic khớp
-        var r = "ERR: chưa thử"
+        var r = "ERR: belum dicoba"
         for (i in 0 until 9) {
             r = synchronized(lock) { cfg = c; applyNow(c, fill = true, force = true) }
             if (!r.startsWith("WAIT")) break
@@ -67,13 +67,13 @@ object Sf {
     fun diag(): String = synchronized(lock) {
         val c = cfg
         buildString {
-            appendLine("Canh gác: ${if (watchRun) "đang chạy" else "tắt"}")
-            appendLine("Cấu hình: ${if (c == null) "—" else "logic ${c.lnW}×${c.lnH}, panel ${c.pw}×${c.ph}"}")
-            appendLine("Token màn hình: $tokenHow")
-            appendLine("Cách gửi lệnh SF: $applyHow")
-            appendLine("Số lần áp dụng: $applyCount")
-            appendLine("Lần cuối: $lastInfo")
-            if (lastErr.isNotEmpty()) appendLine("Lỗi gần nhất: $lastErr")
+            appendLine("Pengawas: ${if (watchRun) "sedang berjalan" else "mati"}")
+            appendLine("Konfigurasi: ${if (c == null) "—" else "logic ${c.lnW}×${c.lnH}, panel ${c.pw}×${c.ph}"}")
+            appendLine("Token layar: $tokenHow")
+            appendLine("Cara kirim perintah SF: $applyHow")
+            appendLine("Jumlah penerapan: $applyCount")
+            appendLine("Terakhir: $lastInfo")
+            if (lastErr.isNotEmpty()) appendLine("Error terakhir: $lastErr")
             append("Android API ${android.os.Build.VERSION.SDK_INT}")
         }
     }
@@ -89,7 +89,7 @@ object Sf {
         val cls = info.javaClass
         Disp(cls.getField("rotation").getInt(info), cls.getField("logicalWidth").getInt(info), cls.getField("logicalHeight").getInt(info))
     } catch (t: Throwable) {
-        lastErr = "đọc DisplayInfo: ${root(t)}"; null
+        lastErr = "baca DisplayInfo: ${root(t)}"; null
     }
 
     /** Phép chiếu mà DisplayManager vẫn dùng: vừa khít, giữ tỉ lệ, căn giữa. */
@@ -103,14 +103,14 @@ object Sf {
 
     /** @return "OK: ..." hoặc "ERR: ..." */
     private fun applyNow(c: Cfg, fill: Boolean, force: Boolean): String {
-        val d = readDisplay() ?: return "ERR: không đọc được trạng thái màn hình ($lastErr)"
+        val d = readDisplay() ?: return "ERR: tidak bisa membaca status layar ($lastErr)"
         val rot = d.rot and 3
         val swap = rot % 2 == 1
         val expLw = if (swap) c.lnH else c.lnW
         val expLh = if (swap) c.lnW else c.lnH
         val mismatch = d.lw != expLw || d.lh != expLh
         if (fill && mismatch) {
-            return if (force) "WAIT: kích thước logic hiện tại ${d.lw}×${d.lh} khác dự kiến $expLw×$expLh (`wm size` chưa có hiệu lực?)"
+            return if (force) "WAIT: ukuran logic saat ini ${d.lw}×${d.lh} berbeda dari yang diharapkan $expLw×$expLh (`wm size` belum berlaku?)"
             else "STALE"
         }
         val pw = if (swap) c.ph else c.pw
@@ -118,8 +118,8 @@ object Sf {
         val stack = Rect(0, 0, d.lw, d.lh)
         val disp = if (fill) Rect(0, 0, pw, ph) else fit(d.lw, d.lh, pw, ph)
 
-        val tk = displayToken() ?: return "ERR: không lấy được token màn hình ($tokenHow)"
-        val how = setProjection(tk, rot, stack, disp) ?: return "ERR: SurfaceFlinger từ chối ($lastErr)"
+        val tk = displayToken() ?: return "ERR: tidak bisa mengambil token layar ($tokenHow)"
+        val how = setProjection(tk, rot, stack, disp) ?: return "ERR: SurfaceFlinger menolak ($lastErr)"
         applyCount++
         lastInfo = "xoay=$rot, layerStack=${stack.toShortString()}, displayRect=${disp.toShortString()} qua $how"
         return "OK: $lastInfo"
@@ -144,7 +144,7 @@ object Sf {
                         if (r == "STALE") {
                             // kích thước logic đã bị đổi từ nơi khác (adb / app khác): dừng, KHÔNG ép phép chiếu cũ
                             synchronized(lock) {
-                                lastInfo = "tự dừng: kích thước logic đã đổi (${d.lw}×${d.lh}) — trả về mặc định"
+                                lastInfo = "berhenti sendiri: ukuran logic berubah (${d.lw}×${d.lh}) — kembali ke default"
                                 cfg = null
                                 watchRun = false
                             }
@@ -152,7 +152,7 @@ object Sf {
                         }
                         lastRot = d.rot; lastApply = now
                     }
-                } catch (_: InterruptedException) { break } catch (t: Throwable) { lastErr = "canh gác: ${root(t)}" }
+                } catch (_: InterruptedException) { break } catch (t: Throwable) { lastErr = "pengawas: ${root(t)}" }
             }
             watchRun = false
         }, "stretchx-watch").apply { isDaemon = true; start() }
@@ -199,7 +199,7 @@ object Sf {
         if (attempt("DisplayControl (services.jar)") { fromDisplayControl(loadDisplayControlFromServices()) }) return token
         if (attempt("SurfaceControl.getBuiltInDisplay(0)") { sc.getMethod("getBuiltInDisplay", INT).invoke(null, 0) as IBinder? }) return token
 
-        tokenHow = "thất bại: " + errs.joinToString(" | ")
+        tokenHow = "gagal: " + errs.joinToString(" | ")
         return null
     }
 
@@ -253,10 +253,10 @@ object Sf {
             } finally {
                 sc.getMethod("closeTransaction").invoke(null)
             }
-            applyHow = "SurfaceControl.setDisplayProjection (tĩnh)"
+            applyHow = "SurfaceControl.setDisplayProjection (statis)"
             lastErr = ""
             return applyHow
-        } catch (e: Throwable) { errs += "tĩnh:${root(e)}" }
+        } catch (e: Throwable) { errs += "statis:${root(e)}" }
 
         lastErr = errs.joinToString(" | ")
         return null

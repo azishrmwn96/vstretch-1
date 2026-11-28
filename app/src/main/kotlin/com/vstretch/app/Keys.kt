@@ -20,9 +20,9 @@ object Keys {
 
     fun set(c: IKeyCb?): String = synchronized(lock) {
         stopLocked()
-        if (c == null) return@synchronized "OK: đã tắt phím Volume −"
+        if (c == null) return@synchronized "OK: tombol Volume − sudah dimatikan"
         val ps = findPaths()
-        if (ps.isEmpty()) return@synchronized "ERR: không thấy thiết bị phím Volume"
+        if (ps.isEmpty()) return@synchronized "ERR: tidak menemukan perangkat tombol Volume"
         cb = c
         running = true
         val g = gen
@@ -31,7 +31,7 @@ object Keys {
             t.isDaemon = true
             t.start()
         }
-        "OK: đang nghe Volume − trên ${ps.joinToString()}"
+        "OK: sedang mendengarkan Volume − di ${ps.joinToString()}"
     }
 
     /** Phải gọi khi đang giữ [lock]. */

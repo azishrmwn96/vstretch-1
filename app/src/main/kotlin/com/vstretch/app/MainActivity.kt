@@ -159,21 +159,21 @@ class MainActivity : Activity() {
     private fun statusCard(d: Dev?): View {
         val run = Shizu.running(); val ok = Shizu.granted()
         val msg = when {
-            !run -> "Shizuku chưa chạy. Mở Shizuku rồi bấm Start (qua Gỡ lỗi không dây hoặc root)."
-            !ok -> "Shizuku đang chạy nhưng chưa cấp quyền cho StretchX."
-            else -> "Đã kết nối Shizuku ✔ (quyền shell)"
+            !run -> "Shizuku belum berjalan. Buka Shizuku lalu ketuk Start (lewat Debugging Nirkabel atau root)."
+            !ok -> "Shizuku sedang berjalan tapi belum memberi izin untuk StretchX."
+            else -> "Shizuku sudah terhubung ✔ (izin shell)"
         }
-        val c = card("Trạng thái", Ui.tv(this, msg, 13f, if (ok) Ui.OK else Ui.TEXT))
-        if (run && !ok) c.addView(row(Ui.btn(this, "Cấp quyền") { Shizu.requestPermission(100) }))
-        if (!run) c.addView(row(Ui.btn(this, "Mở Shizuku") { openShizuku() }))
+        val c = card("Status", Ui.tv(this, msg, 13f, if (ok) Ui.OK else Ui.TEXT))
+        if (run && !ok) c.addView(row(Ui.btn(this, "Beri Izin") { Shizu.requestPermission(100) }))
+        if (!run) c.addView(row(Ui.btn(this, "Buka Shizuku") { openShizuku() }))
         if (d != null) {
-            c.addView(Ui.tv(this, "ĐỘ PHÂN GIẢI HIỆN TẠI", 10f, Ui.DIM, true).apply { letterSpacing = 0.14f; setPadding(0, dp(12), 0, 0) })
+            c.addView(Ui.tv(this, "RESOLUSI SAAT INI", 10f, Ui.DIM, true).apply { letterSpacing = 0.14f; setPadding(0, dp(12), 0, 0) })
             c.addView(Ui.tv(this, wh(d.curW, d.curH).replace("×", " × "), 26f, if (d.overridden) Ui.RED else Ui.TEXT, true))
             val ap = Profiles.all(this).firstOrNull { Profiles.isActive(this, it) }
             val st = when {
-                !prefs.active -> "đang ở mặc định"
-                ap != null -> "hồ sơ “${ap.name}” đang bật"
-                else -> "chỉnh tay ${fmtK(prefs.k)}"
+                !prefs.active -> "sedang default"
+                ap != null -> "profil “${ap.name}” sedang aktif"
+                else -> "manual ${fmtK(prefs.k)}"
             }
             c.addView(Ui.tv(this, "${d.curDpi} dpi · $st", 12f, Ui.MUTED))
         }
@@ -189,18 +189,18 @@ class MainActivity : Activity() {
     // ---- Hồ sơ nhanh (Quick presets)
     private fun quickCard(): View {
         val list = Profiles.all(this)
-        val c = card("Hồ sơ nhanh")
-        c.addView(Ui.tv(this, "Chạm = bật hồ sơ đã lưu (không cần kéo tay); chạm lần nữa = khôi phục. Giữ lâu để sửa / gán phím tắt.", 12f, Ui.MUTED))
-        if (list.isEmpty()) c.addView(note("Chưa có hồ sơ nào. Bấm “Lưu cài đặt hiện tại” để tạo."))
+        val c = card("Profil Cepat")
+        c.addView(Ui.tv(this, "Ketuk = aktifkan profil tersimpan (tanpa geser manual); ketuk lagi = pulihkan. Tahan lama untuk mengubah / menetapkan pintasan.", 12f, Ui.MUTED))
+        if (list.isEmpty()) c.addView(note("Belum ada profil. Ketuk “Simpan pengaturan saat ini” untuk membuat."))
         list.chunked(4).forEach { chunk ->
             val views = chunk.map { chip(it) }.toMutableList<View>()
             while (views.size < 4) views.add(View(this))
             c.addView(row(*views.toTypedArray()))
         }
         c.addView(row(
-            Ui.btn(this, "+ Lưu hiện tại", Ui.GRAY) { saveCurrent() },
-            Ui.btn(this, "Tùy chỉnh ✎", Ui.GRAY) { manageDialog() },
-            Ui.btn(this, "Khôi phục", Ui.GRAY) { Actions.restore(this, "app") { m -> toast(m); reload() } }
+            Ui.btn(this, "+ Simpan saat ini", Ui.GRAY) { saveCurrent() },
+            Ui.btn(this, "Sesuaikan ✎", Ui.GRAY) { manageDialog() },
+            Ui.btn(this, "Pulihkan", Ui.GRAY) { Actions.restore(this, "app") { m -> toast(m); reload() } }
         ))
         return c
     }
@@ -221,26 +221,26 @@ class MainActivity : Activity() {
 
     private fun manageDialog() {
         val list = Profiles.all(this)
-        if (list.isEmpty()) { toast("Chưa có hồ sơ nào"); return }
-        dlg().setTitle("Hồ sơ đã lưu")
+        if (list.isEmpty()) { toast("Belum ada profil"); return }
+        dlg().setTitle("Profil tersimpan")
             .setItems(list.map { "${it.name} — ${it.summary()}" }.toTypedArray()) { _, i -> profileMenu(list[i]) }
-            .setNegativeButton("Đóng", null)
+            .setNegativeButton("Tutup", null)
             .show()
     }
 
     private fun profileMenu(p: Profile) {
         fun mark(s: Int) = if (Profiles.forSlot(this, s)?.id == p.id) " ✔" else ""
         val items = arrayOf(
-            "Bật ngay", "Sửa hồ sơ",
-            "Gán cho phím tắt ô 1${mark(0)}", "Gán cho phím tắt ô 2${mark(1)}", "Gán cho phím tắt ô 3${mark(2)}",
-            "Xóa hồ sơ"
+            "Aktifkan sekarang", "Ubah profil",
+            "Tetapkan ke pintasan tile 1${mark(0)}", "Tetapkan ke pintasan tile 2${mark(1)}", "Tetapkan ke pintasan tile 3${mark(2)}",
+            "Hapus profil"
         )
         dlg().setTitle("${p.name} — ${p.summary()}")
             .setItems(items) { _, i ->
                 when (i) {
                     0 -> toggleProfile(p)
                     1 -> editProfile(p)
-                    2, 3, 4 -> { prefs.setTile(i - 2, p.id); toast("Ô phím tắt ${i - 1} → ${p.name}"); buildUi() }
+                    2, 3, 4 -> { prefs.setTile(i - 2, p.id); toast("Tile pintasan ${i - 1} → ${p.name}"); buildUi() }
                     5 -> confirmDelete(p)
                 }
             }
@@ -248,9 +248,9 @@ class MainActivity : Activity() {
     }
 
     private fun confirmDelete(p: Profile) {
-        dlg().setTitle("Xóa hồ sơ “${p.name}”?")
-            .setPositiveButton("Xóa") { _, _ -> Profiles.delete(this, p.id); buildUi() }
-            .setNegativeButton("Hủy", null)
+        dlg().setTitle("Hapus profil “${p.name}”?")
+            .setPositiveButton("Hapus") { _, _ -> Profiles.delete(this, p.id); buildUi() }
+            .setNegativeButton("Batal", null)
             .show()
     }
 
@@ -260,7 +260,7 @@ class MainActivity : Activity() {
         val isNew = Profiles.get(this, init.id) == null
 
         val name = EditText(this).apply {
-            setText(init.name); setTextColor(Ui.TEXT); setHintTextColor(Ui.DIM); hint = "Tên hồ sơ"
+            setText(init.name); setTextColor(Ui.TEXT); setHintTextColor(Ui.DIM); hint = "Nama profil"
             setSingleLine(); textSize = 16f; setSelectAllOnFocus(true)
         }
         val kTv = Ui.tv(this, fmtK(k), 30f, Ui.RED, true).apply { gravity = Gravity.CENTER; setPadding(0, dp(10), 0, 0) }
@@ -268,7 +268,7 @@ class MainActivity : Activity() {
         fun upd() {
             kTv.text = fmtK(k)
             val p = Engine.planFor(this@MainActivity, k, wide, res)
-            infoT.text = if (p == null) "" else "Màn hình ảo ${p.vl}×${p.vs} (${DeviceInfo.aspectLabel(p.vl, p.vs)}) · tối đa ${fmtK(p.maxK)}"
+            infoT.text = if (p == null) "" else "Layar virtual ${p.vl}×${p.vs} (${DeviceInfo.aspectLabel(p.vl, p.vs)}) · maks ${fmtK(p.maxK)}"
         }
         val sk = SeekBar(this).apply {
             Ui.seek(this)
@@ -279,10 +279,10 @@ class MainActivity : Activity() {
                 override fun onStopTrackingTouch(s: SeekBar) {}
             })
         }
-        fun dirT() = if (wide) "Hướng: Rộng" else "Hướng: Hẹp"
-        fun resT() = "Độ phân giải: $res%"
-        fun fillT() = "Kéo giãn thật: " + if (fill) "BẬT" else "TẮT"
-        fun touchT() = "Sửa cảm ứng: " + if (touch) "BẬT" else "TẮT"
+        fun dirT() = if (wide) "Arah: Lebar" else "Arah: Sempit"
+        fun resT() = "Resolusi: $res%"
+        fun fillT() = "Stretch Asli: " + if (fill) "AKTIF" else "MATI"
+        fun touchT() = "Perbaiki Sentuhan: " + if (touch) "AKTIF" else "MATI"
         val dirB = Ui.btn(this, dirT(), Ui.GRAY) {}
         val resB = Ui.btn(this, resT(), Ui.GRAY) {}
         val fillB = Ui.btn(this, fillT(), Ui.GRAY) {}
@@ -303,25 +303,25 @@ class MainActivity : Activity() {
             addView(name); addView(kTv); addView(sk); addView(infoT)
             addView(row(dirB, resB)); addView(row(fillB, touchB))
         }
-        dlg().setTitle(if (isNew) "Lưu hồ sơ mới" else "Sửa hồ sơ")
+        dlg().setTitle(if (isNew) "Simpan profil baru" else "Ubah profil")
             .setView(ScrollView(this).apply { addView(box) })
-            .setPositiveButton("Lưu") { _, _ ->
+            .setPositiveButton("Simpan") { _, _ ->
                 val nm = name.text.toString().trim().ifEmpty { fmtK(k) }
                 Profiles.save(this, Profile(init.id, nm, k, wide, res, fill, touch))
-                toast("Đã lưu hồ sơ “$nm”")
+                toast("Profil “$nm” sudah disimpan")
                 buildUi()
             }
-            .setNegativeButton("Hủy", null)
+            .setNegativeButton("Batal", null)
             .show()
     }
 
     // ---- Tính năng chính
     private fun featureCard(): View {
-        val c = card("Tính năng chính")
+        val c = card("Fitur Utama")
         c.addView(row(
-            Ui.feature(this, "CỬA SỔ NỔI", "Chỉnh khi đang chơi", FloatingService.running) { toggleFloat() },
-            Ui.feature(this, "CHIẾU THẬT", "Lấp đầy, không viền", prefs.fill) { prefs.fill = !prefs.fill; buildUi() },
-            Ui.feature(this, "ÁP DỤNG / KHÔI PHỤC", "Quay về bằng 1 chạm", prefs.active) { quickToggle() }
+            Ui.feature(this, "JENDELA MENGAMBANG", "Atur saat bermain", FloatingService.running) { toggleFloat() },
+            Ui.feature(this, "STRETCH ASLI", "Penuh, tanpa bezel hitam", prefs.fill) { prefs.fill = !prefs.fill; buildUi() },
+            Ui.feature(this, "TERAPKAN / PULIHKAN", "Kembali dengan 1 ketukan", prefs.active) { quickToggle() }
         ))
         return c
     }
@@ -333,7 +333,7 @@ class MainActivity : Activity() {
         when {
             p != null -> Actions.applyProfile(this, p, "app") { m -> toast(m); reload() }
             prefs.k > 1f -> Actions.applyManual(this, prefs.k, prefs.wide, prefs.res, "app") { m -> toast(m); reload() }
-            else -> toast("Hãy chọn một hồ sơ nhanh hoặc kéo hệ số trước")
+            else -> toast("Pilih profil cepat atau geser faktornya dulu")
         }
     }
 
@@ -344,21 +344,21 @@ class MainActivity : Activity() {
 
     // ---- Thông tin máy
     private fun deviceCard(d: Dev?): View {
-        val c = card("Thông tin thiết bị")
-        if (d == null) { c.addView(Ui.tv(this, "Đang đọc thông tin…", 13f, Ui.MUTED)); return c }
-        c.addView(kv("Máy", d.model))
-        c.addView(kv("Hệ điều hành", d.android))
+        val c = card("Info Perangkat")
+        if (d == null) { c.addView(Ui.tv(this, "Membaca info…", 13f, Ui.MUTED)); return c }
+        c.addView(kv("Perangkat", d.model))
+        c.addView(kv("Sistem Operasi", d.android))
         c.addView(kv("Chip", d.soc))
         c.addView(kv("ABI", d.abi))
         c.addView(kv("RAM", String.format(Locale.US, "%.1f GB", d.ramGb)))
-        c.addView(kv("Độ phân giải gốc", "${wh(d.physW, d.physH)} px"))
-        c.addView(kv("Đang dùng", "${wh(d.curW, d.curH)} px" + if (d.overridden) "  (đã chỉnh)" else ""))
-        c.addView(kv("Tỉ lệ khung", d.aspect))
-        c.addView(kv("Kích thước", String.format(Locale.US, "≈ %.2f inch", d.inches)))
-        c.addView(kv("Mật độ (DPI)", if (d.curDpi == d.physDpi) "${d.physDpi}" else "${d.curDpi} (gốc ${d.physDpi})"))
-        c.addView(kv("Tần số quét", String.format(Locale.US, "%.0f Hz — hỗ trợ: %s", d.hz, d.modes)))
-        if (d.redmagic) c.addView(note("Đã nhận diện thiết bị RedMagic/Nubia ✔"))
-        if (!d.viaShizuku) c.addView(note("Chưa có Shizuku: số liệu lấy từ API Android, có thể thiếu thông tin phần đã chỉnh."))
+        c.addView(kv("Resolusi Asli", "${wh(d.physW, d.physH)} px"))
+        c.addView(kv("Sedang Dipakai", "${wh(d.curW, d.curH)} px" + if (d.overridden) "  (sudah diubah)" else ""))
+        c.addView(kv("Rasio Layar", d.aspect))
+        c.addView(kv("Ukuran", String.format(Locale.US, "≈ %.2f inch", d.inches)))
+        c.addView(kv("Kerapatan (DPI)", if (d.curDpi == d.physDpi) "${d.physDpi}" else "${d.curDpi} (asli ${d.physDpi})"))
+        c.addView(kv("Refresh Rate", String.format(Locale.US, "%.0f Hz — didukung: %s", d.hz, d.modes)))
+        if (d.redmagic) c.addView(note("Perangkat RedMagic/Nubia terdeteksi ✔"))
+        if (!d.viaShizuku) c.addView(note("Belum ada Shizuku: data diambil dari API Android, mungkin ada info bagian yang diubah yang tidak tampil."))
         return c
     }
 
@@ -380,11 +380,11 @@ class MainActivity : Activity() {
             })
         }
 
-        val c = card("Kéo dãn màn hình (chỉnh tay)", bigTv!!, seek!!)
+        val c = card("Regangkan Layar (manual)", bigTv!!, seek!!)
 
         // Preset thông minh theo tỉ lệ máy
         val presets = ArrayList<View>()
-        presets.add(Ui.btn(this, "Gốc 1.00x", Ui.GRAY) { prefs.k = 1f; buildUi() })
+        presets.add(Ui.btn(this, "Asli 1.00x", Ui.GRAY) { prefs.k = 1f; buildUi() })
         if (d != null) {
             val a = max(d.physW, d.physH).toFloat() / min(d.physW, d.physH)
             listOf("16:9" to 16f / 9, "2:1" to 2f, "21:9" to 21f / 9).forEach { (name, t) ->
@@ -395,25 +395,25 @@ class MainActivity : Activity() {
         c.addView(row(*presets.toTypedArray()))
 
         c.addView(row(
-            Ui.btn(this, "Rộng (viền trên/dưới)", if (prefs.wide) Ui.RED else Ui.GRAY) { prefs.wide = true; buildUi() },
-            Ui.btn(this, "Hẹp (viền trái/phải)", if (!prefs.wide) Ui.RED else Ui.GRAY) { prefs.wide = false; buildUi() }
+            Ui.btn(this, "Lebar (bezel atas/bawah)", if (prefs.wide) Ui.RED else Ui.GRAY) { prefs.wide = true; buildUi() },
+            Ui.btn(this, "Sempit (bezel kiri/kanan)", if (!prefs.wide) Ui.RED else Ui.GRAY) { prefs.wide = false; buildUi() }
         ))
-        c.addView(Ui.switchRow(this, "Kéo giãn thật", "Lấp đầy viền đen bằng SurfaceFlinger", prefs.fill) { prefs.fill = !prefs.fill; buildUi() })
-        c.addView(Ui.switchRow(this, "Sửa cảm ứng", "Modo Pro · thử nghiệm", prefs.touch) { toggleTouch() })
-        c.addView(row(Ui.btn(this, "Chẩn đoán", Ui.GRAY) { showDiag() }))
+        c.addView(Ui.switchRow(this, "Stretch Asli", "Isi bezel hitam dengan SurfaceFlinger", prefs.fill) { prefs.fill = !prefs.fill; buildUi() })
+        c.addView(Ui.switchRow(this, "Perbaiki Sentuhan", "Mode Pro · eksperimental", prefs.touch) { toggleTouch() })
+        c.addView(row(Ui.btn(this, "Diagnostik", Ui.GRAY) { showDiag() }))
         c.addView(row(*listOf(100, 90, 80, 70, 60).map { r ->
             Ui.btn(this, "$r%", if (prefs.res == r) Ui.RED else Ui.GRAY) { prefs.res = r; buildUi() }
         }.toTypedArray()))
         c.addView(infoTv!!)
         c.addView(row(
-            Ui.btn(this, "Áp dụng") { Actions.applyManual(this, prefs.k, prefs.wide, prefs.res, "app") { m -> toast(m); reload() } },
-            Ui.btn(this, "Reset mặc định", Ui.GRAY) { Actions.restore(this, "app") { m -> toast(m); reload() } }
+            Ui.btn(this, "Terapkan") { Actions.applyManual(this, prefs.k, prefs.wide, prefs.res, "app") { m -> toast(m); reload() } },
+            Ui.btn(this, "Reset Default", Ui.GRAY) { Actions.restore(this, "app") { m -> toast(m); reload() } }
         ))
-        c.addView(row(Ui.btn(this, "+ Lưu thành hồ sơ nhanh", Ui.GRAY) { saveCurrent() }))
-        c.addView(note("Hàng 100%–60% là tỉ lệ độ phân giải (giảm để nhẹ máy hơn). DPI tự bù để giao diện không đổi kích thước."))
-        c.addView(note("“Kéo giãn thật” ép SurfaceFlinger kéo hình ra TOÀN BỘ panel (hết viền đen). Game vẫn thấy màn hình 16:9 nên không bị khóa tỉ lệ. " +
-            "Cảm ứng: hệ thống vẫn chấm theo vùng gốc nên 2 cạnh bị chết/lệch. Bật “Sửa cảm ứng” (thử nghiệm, giống Modo Pro của Cat) để app tự phát lại chạm đúng chỗ. " +
-            "Kẹt cảm ứng: bấm Volume+ 3 lần liên tiếp để khôi phục khẩn cấp."))
+        c.addView(row(Ui.btn(this, "+ Simpan jadi profil cepat", Ui.GRAY) { saveCurrent() }))
+        c.addView(note("Baris 100%–60% adalah rasio resolusi (turunkan agar perangkat lebih ringan). DPI menyesuaikan sendiri agar ukuran antarmuka tidak berubah."))
+        c.addView(note("“Stretch Asli” memaksa SurfaceFlinger meregangkan gambar ke SELURUH panel (bezel hitam hilang). Game tetap melihat layar 16:9 sehingga rasio tidak terkunci. " +
+            "Sentuhan: sistem tetap memetakan sesuai area asli sehingga 2 sisi mati/miring. Aktifkan “Perbaiki Sentuhan” (eksperimental, seperti Mode Pro dari Cat) agar aplikasi memutar ulang sentuhan ke posisi yang benar. " +
+            "Sentuhan macet: tekan Volume+ 3 kali berturut-turut untuk pemulihan darurat."))
         updatePreview()
         return c
     }
@@ -425,14 +425,14 @@ class MainActivity : Activity() {
             prefs.k = p.k; seek?.progress = ((p.k - 1f) * 100).roundToInt()
         }
         bigTv?.text = fmtK(prefs.k)
-        infoTv?.text = if (p == null || d == null) "Chưa đọc được thông tin máy" else
-            "Màn hình ảo: ${p.vl}×${p.vs} (${DeviceInfo.aspectLabel(p.vl, p.vs)})\n" +
+        infoTv?.text = if (p == null || d == null) "Info perangkat belum terbaca" else
+            "Layar virtual: ${p.vl}×${p.vs} (${DeviceInfo.aspectLabel(p.vl, p.vs)})\n" +
             "DPI: ${if (prefs.active && prefs.baseDpi > 0) prefs.baseDpi else d.curDpi} → ${p.density}\n" +
             (if (prefs.fill && !p.isDefault)
-                "Viền đen: 0% — lấp đầy bằng kéo giãn ${if (prefs.wide) "dọc" else "ngang"} ${fmtK(p.k)}\n"
+                "Bezel hitam: 0% — terisi penuh dengan stretch ${if (prefs.wide) "vertikal" else "horizontal"} ${fmtK(p.k)}\n"
             else
-                String.format(Locale.US, "Viền đen: ≈ %.1f%% %s\n", p.barPct, if (prefs.wide) "(trên/dưới)" else "(trái/phải)")) +
-            "Mức kéo tối đa an toàn cho máy này: ${fmtK(p.maxK)}"
+                String.format(Locale.US, "Bezel hitam: ≈ %.1f%% %s\n", p.barPct, if (prefs.wide) "(atas/bawah)" else "(kiri/kanan)")) +
+            "Tingkat stretch maksimal yang aman untuk perangkat ini: ${fmtK(p.maxK)}"
     }
 
     private fun abs1(x: Float) = kotlin.math.abs(x) > 0.004f
@@ -440,22 +440,22 @@ class MainActivity : Activity() {
     private fun toggleTouch() {
         if (prefs.touch) {
             prefs.touch = false; buildUi()
-            Shizu.call({ it.setTouch(false, 0, 0, 0, 0, 0, 0, 0, false, false) }) { toast("Đã tắt sửa cảm ứng") }
+            Shizu.call({ it.setTouch(false, 0, 0, 0, 0, 0, 0, 0, false, false) }) { toast("Perbaiki sentuhan sudah dimatikan") }
             return
         }
         dlg()
-            .setTitle("Bật sửa cảm ứng (thử nghiệm)")
-            .setMessage("App sẽ giữ thiết bị cảm ứng và tự phát lại mỗi lần chạm đúng vị trí trên hình đã kéo giãn, nhờ đó 2 cạnh vẫn ấn/vuốt được.\n\n" +
-                "• Cảm ứng bị kẹt: bấm Volume+ 3 lần liên tiếp để khôi phục khẩn cấp (hoặc giữ nguồn để khởi động lại).\n" +
-                "• Chạm được phát lại bằng cơ chế chèn sự kiện; game/anti-cheat có thể coi đó là thao tác lạ — tự cân nhắc rủi ro.\n\n" +
-                "Sau khi bật, bấm “Áp dụng” để kích hoạt.")
-            .setPositiveButton("Bật") { _, _ -> prefs.touch = true; buildUi() }
-            .setNegativeButton("Hủy", null)
+            .setTitle("Aktifkan perbaiki sentuhan (eksperimental)")
+            .setMessage("Aplikasi akan menahan perangkat sentuh dan memutar ulang setiap sentuhan ke posisi yang benar pada gambar yang sudah diregangkan, sehingga 2 sisi tetap bisa ditekan/diusap.\n\n" +
+                "• Sentuhan macet: tekan Volume+ 3 kali berturut-turut untuk pemulihan darurat (atau tahan tombol daya untuk restart).\n" +
+                "• Sentuhan diputar ulang lewat mekanisme penyisipan event; game/anti-cheat bisa menganggapnya sebagai input yang tidak biasa — pertimbangkan sendiri risikonya.\n\n" +
+                "Setelah diaktifkan, ketuk “Terapkan” untuk mengaktifkannya.")
+            .setPositiveButton("Aktifkan") { _, _ -> prefs.touch = true; buildUi() }
+            .setNegativeButton("Batal", null)
             .show()
     }
 
     private fun showDiag() = Engine.diag { text ->
-        dlg().setTitle("Chẩn đoán kéo giãn").setMessage(text).setPositiveButton("Đóng", null).show()
+        dlg().setTitle("Diagnostik Stretch").setMessage(text).setPositiveButton("Tutup", null).show()
     }
 
     // ---- DPI khi khôi phục (Reset)
@@ -464,38 +464,38 @@ class MainActivity : Activity() {
     private fun dpiOf(d: Dev, dp: Int) = (max(d.physW, d.physH) * 160f / dp).roundToInt()
 
     private fun resetCard(d: Dev?): View {
-        val c = card("DPI khi khôi phục")
-        if (d == null) { c.addView(Ui.tv(this, "Đang đọc thông tin…", 13f, Ui.MUTED)); return c }
+        val c = card("DPI saat Pemulihan")
+        if (d == null) { c.addView(Ui.tv(this, "Membaca info…", 13f, Ui.MUTED)); return c }
         val dpi = Engine.restoreDensity(prefs, d).first
         val custom = prefs.resetDpi > 0
-        c.addView(Ui.tv(this, "Khi bấm Reset / Khôi phục (hoặc tắt hồ sơ), máy sẽ về mức:", 12f, Ui.MUTED))
+        c.addView(Ui.tv(this, "Saat menekan Reset / Pulihkan (atau mematikan profil), perangkat akan kembali ke:", 12f, Ui.MUTED))
         c.addView(Ui.tv(this, "$dpi dpi · ${dpOf(d, dpi)} dp", 24f, if (custom) Ui.RED else Ui.TEXT, true).apply { setPadding(0, dp(6), 0, 0) })
-        c.addView(Ui.tv(this, if (custom) "Do bạn đặt" else "Tự động: lấy DPI trước khi app can thiệp", 11f, Ui.DIM))
+        c.addView(Ui.tv(this, if (custom) "Kamu yang mengatur" else "Otomatis: memakai DPI sebelum aplikasi mengubah", 11f, Ui.DIM))
         c.addView(row(
-            Ui.btn(this, "Đặt DPI…") { editResetDpi(d) },
-            Ui.btn(this, "Dùng DPI hiện tại", Ui.GRAY) {
+            Ui.btn(this, "Atur DPI…") { editResetDpi(d) },
+            Ui.btn(this, "Pakai DPI saat ini", Ui.GRAY) {
                 val cur = if (prefs.active && prefs.baseDpi > 0) prefs.baseDpi else d.curDpi
                 prefs.resetDpi = cur
-                toast("Khi reset sẽ về $cur dpi (${dpOf(d, cur)} dp)")
+                toast("Saat reset akan kembali ke $cur dpi (${dpOf(d, cur)} dp)")
                 buildUi()
             },
-            Ui.btn(this, "Tự động", Ui.GRAY) { prefs.resetDpi = 0; buildUi() }
+            Ui.btn(this, "Otomatis", Ui.GRAY) { prefs.resetDpi = 0; buildUi() }
         ))
-        c.addView(note("dp = chiều dài màn hình ÷ (DPI ÷ 160). DPI càng thấp thì dp càng lớn (giao diện nhỏ, nhiều chỗ hơn). " +
-            "Nếu sau khi tắt kéo giãn máy không về đúng dp mong muốn, hãy đặt DPI ở đây — app sẽ ép lại nếu ROM tự đổi."))
+        c.addView(note("dp = panjang layar ÷ (DPI ÷ 160). Makin rendah DPI, makin besar dp (antarmuka lebih kecil, ruang lebih banyak). " +
+            "Jika setelah stretch dimatikan perangkat tidak kembali ke dp yang diinginkan, atur DPI di sini — aplikasi akan memaksanya lagi jika ROM mengubahnya sendiri."))
         return c
     }
 
     private fun editResetDpi(d: Dev) {
         val start = Engine.restoreDensity(prefs, d).first
         val et = EditText(this).apply {
-            setText(start.toString()); setTextColor(Ui.TEXT); setHintTextColor(Ui.DIM); hint = "DPI (ví dụ 320)"
+            setText(start.toString()); setTextColor(Ui.TEXT); setHintTextColor(Ui.DIM); hint = "DPI (contoh 320)"
             inputType = InputType.TYPE_CLASS_NUMBER; setSingleLine(); textSize = 22f; setSelectAllOnFocus(true)
         }
         val dpTv = Ui.tv(this, "", 14f, Ui.RED, true).apply { setPadding(0, dp(6), 0, 0) }
         fun upd() {
             val v = et.text.toString().toIntOrNull()
-            dpTv.text = if (v == null || v <= 0) "—" else "= ${dpOf(d, v)} dp (chiều dài ${max(d.physW, d.physH)} px)"
+            dpTv.text = if (v == null || v <= 0) "—" else "= ${dpOf(d, v)} dp (panjang ${max(d.physW, d.physH)} px)"
         }
         et.addTextChangedListener(object : TextWatcher {
             override fun afterTextChanged(e: Editable?) { upd() }
@@ -509,30 +509,30 @@ class MainActivity : Activity() {
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(8), dp(20), dp(4))
-            addView(Ui.tv(context, "Nhập DPI, hoặc chọn nhanh theo độ rộng dp:", 12f, Ui.MUTED))
+            addView(Ui.tv(context, "Masukkan DPI, atau pilih cepat berdasarkan lebar dp:", 12f, Ui.MUTED))
             addView(et); addView(dpTv)
             addView(row(*presets.take(3).toTypedArray()))
             addView(row(*presets.drop(3).toTypedArray()))
         }
         fun parse(): Int? {
             val v = et.text.toString().toIntOrNull()
-            if (v == null || v < 120 || v > 800) { toast("DPI hợp lệ: 120–800"); return null }
+            if (v == null || v < 120 || v > 800) { toast("DPI valid: 120–800"); return null }
             return v
         }
-        val b = dlg().setTitle("DPI khi khôi phục")
+        val b = dlg().setTitle("DPI saat Pemulihan")
             .setView(ScrollView(this).apply { addView(box) })
-            .setPositiveButton("Lưu") { _, _ ->
+            .setPositiveButton("Simpan") { _, _ ->
                 val v = parse()
-                if (v != null) { prefs.resetDpi = v; toast("Khi reset sẽ về $v dpi (${dpOf(d, v)} dp)"); buildUi() }
+                if (v != null) { prefs.resetDpi = v; toast("Saat reset akan kembali ke $v dpi (${dpOf(d, v)} dp)"); buildUi() }
             }
-            .setNegativeButton("Hủy", null)
+            .setNegativeButton("Batal", null)
         if (!prefs.active && Shizu.granted()) {
             // Đang ở trạng thái bình thường: cho đặt luôn DPI này ngay bây giờ
-            b.setNeutralButton("Lưu & đặt ngay") { _, _ ->
+            b.setNeutralButton("Simpan & atur sekarang") { _, _ ->
                 val v = parse()
                 if (v != null) {
                     prefs.resetDpi = v
-                    Shizu.exec(if (v == d.physDpi) "wm density reset" else "wm density $v") { toast("Đã đặt $v dpi"); reload() }
+                    Shizu.exec(if (v == d.physDpi) "wm density reset" else "wm density $v") { toast("DPI $v sudah diatur"); reload() }
                 }
             }
         }
@@ -542,20 +542,20 @@ class MainActivity : Activity() {
     // ---- Game + phiên bảo vệ
     private fun gameCard(): View {
         val games = Games.all(this)
-        val c = card("Game · phiên bảo vệ")
-        c.addView(Ui.tv(this, "Bấm ▶ Chơi: áp dụng hồ sơ rồi mở game. Khi bạn thoát game, màn hình TỰ về bình thường; quay lại game thì tự kéo giãn lại.", 12f, Ui.MUTED))
+        val c = card("Game · Sesi Terlindungi")
+        c.addView(Ui.tv(this, "Ketuk ▶ Main: terapkan profil lalu buka game. Saat kamu keluar dari game, layar OTOMATIS kembali normal; kembali ke game, layar otomatis diregangkan lagi.", 12f, Ui.MUTED))
         val ses = SessionService.running
         if (ses != null) {
-            c.addView(Ui.tv(this, "● Đang có phiên: $ses", 13f, Ui.RED, true).apply { setPadding(0, dp(8), 0, 0) })
-            c.addView(row(Ui.btn(this, "Kết thúc & khôi phục") {
+            c.addView(Ui.tv(this, "● Ada sesi aktif: $ses", 13f, Ui.RED, true).apply { setPadding(0, dp(8), 0, 0) })
+            c.addView(row(Ui.btn(this, "Akhiri & Pulihkan") {
                 SessionService.stop(this)
                 ui.postDelayed({ reload() }, 1500)
             }))
         }
-        if (games.isEmpty()) c.addView(note("Chưa có game nào. Bấm “+ Thêm game”."))
+        if (games.isEmpty()) c.addView(note("Belum ada game. Ketuk “+ Tambah game”."))
         games.forEach { c.addView(gameRow(it)) }
-        c.addView(row(Ui.btn(this, "+ Thêm game", Ui.GRAY) { pickGame() }))
-        c.addView(note("Nên áp dụng TRƯỚC khi vào game. Đổi độ phân giải giữa trận có thể làm game tải lại hoặc thoát."))
+        c.addView(row(Ui.btn(this, "+ Tambah Game", Ui.GRAY) { pickGame() }))
+        c.addView(note("Sebaiknya terapkan SEBELUM masuk game. Mengubah resolusi di tengah pertandingan bisa membuat game memuat ulang atau keluar."))
         return c
     }
 
@@ -574,18 +574,18 @@ class MainActivity : Activity() {
             addView(LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL; setPadding(dp(10), 0, dp(6), 0)
                 addView(Ui.tv(context, label ?: g.pkg, 14f, if (label != null) Ui.TEXT else Ui.MUTED, true))
-                addView(Ui.tv(context, (if (label == null) "chưa cài · " else "") + "Hồ sơ: " + (prof?.name ?: "cài đặt hiện tại"), 11f, Ui.DIM))
+                addView(Ui.tv(context, (if (label == null) "belum terpasang · " else "") + "Profil: " + (prof?.name ?: "pengaturan saat ini"), 11f, Ui.DIM))
             }, LinearLayout.LayoutParams(0, WRAP, 1f))
-            addView(Ui.btn(context, if (on) "Đang chơi" else "▶ Chơi", if (on) Ui.GRAY else Ui.RED) { startSession(g) })
+            addView(Ui.btn(context, if (on) "Sedang Bermain" else "▶ Main", if (on) Ui.GRAY else Ui.RED) { startSession(g) })
             addView(Ui.btn(context, "⋯", Ui.GRAY) { gameMenu(g) }, LinearLayout.LayoutParams(WRAP, WRAP).apply { leftMargin = dp(6) })
         }
     }
 
     private fun startSession(g: GameEntry) {
-        if (packageManager.getLaunchIntentForPackage(g.pkg) == null) { toast("Game chưa cài: ${g.pkg}"); return }
-        if (!Shizu.granted()) { toast("Cần bật Shizuku và cấp quyền cho StretchX"); return }
+        if (packageManager.getLaunchIntentForPackage(g.pkg) == null) { toast("Game belum terpasang: ${g.pkg}"); return }
+        if (!Shizu.granted()) { toast("Perlu aktifkan Shizuku dan beri izin untuk StretchX"); return }
         val prof = Profiles.get(this, g.profile)
-            ?: Profile("", "Hiện tại", prefs.k, prefs.wide, prefs.res, prefs.fill, prefs.touch)
+            ?: Profile("", "Saat Ini", prefs.k, prefs.wide, prefs.res, prefs.fill, prefs.touch)
         askNotifPermission()
         Actions.applyProfile(this, prof, "game") { m ->
             if (Actions.failed(m)) { toast(m); reload() }
@@ -599,12 +599,12 @@ class MainActivity : Activity() {
 
     private fun launchPkg(pkg: String) {
         val i = packageManager.getLaunchIntentForPackage(pkg)
-        if (i == null) toast("Không mở được $pkg") else startActivity(i)
+        if (i == null) toast("Tidak bisa membuka $pkg") else startActivity(i)
     }
 
     private fun gameMenu(g: GameEntry) {
         dlg().setTitle(g.pkg)
-            .setItems(arrayOf("Chọn hồ sơ cho game này", "Xóa khỏi danh sách")) { _, i ->
+            .setItems(arrayOf("Pilih profil untuk game ini", "Hapus dari daftar")) { _, i ->
                 when (i) {
                     0 -> chooseGameProfile(g)
                     1 -> { Games.remove(this, g.pkg); buildUi() }
@@ -615,8 +615,8 @@ class MainActivity : Activity() {
 
     private fun chooseGameProfile(g: GameEntry) {
         val list = Profiles.all(this)
-        val names = (listOf("Cài đặt hiện tại (chỉnh tay)") + list.map { "${it.name} — ${it.summary()}" }).toTypedArray()
-        dlg().setTitle("Hồ sơ cho game")
+        val names = (listOf("Pengaturan saat ini (manual)") + list.map { "${it.name} — ${it.summary()}" }).toTypedArray()
+        dlg().setTitle("Profil untuk game")
             .setItems(names) { _, i -> Games.setProfile(this, g.pkg, if (i == 0) "" else list[i - 1].id); buildUi() }
             .show()
     }
@@ -627,7 +627,7 @@ class MainActivity : Activity() {
         val list = pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
             .map { it.activityInfo.packageName to it.loadLabel(pm).toString() }
             .distinctBy { it.first }.sortedBy { it.second.lowercase() }
-        dlg().setTitle("Thêm game")
+        dlg().setTitle("Tambah game")
             .setItems(list.map { "${it.second}\n${it.first}" }.toTypedArray()) { _, i -> Games.add(this, list[i].first); buildUi() }
             .show()
     }
@@ -639,28 +639,28 @@ class MainActivity : Activity() {
 
     // ---- Phím tắt nhanh (Quick Settings)
     private fun tileCard(): View {
-        val c = card("Phím tắt nhanh")
-        c.addView(Ui.tv(this, "Bật/tắt kéo giãn ngay từ bảng phím tắt của máy (vuốt từ cạnh trên xuống) — không cần mở app, không cần kéo tay. Mỗi ô gắn với 1 hồ sơ đã lưu.", 12f, Ui.MUTED))
+        val c = card("Pintasan Cepat")
+        c.addView(Ui.tv(this, "Aktifkan/matikan stretch langsung dari panel pintasan perangkat (geser dari atas ke bawah) — tanpa membuka aplikasi, tanpa geser manual. Setiap tile terhubung ke 1 profil tersimpan.", 12f, Ui.MUTED))
         for (slot in 0..2) {
             val p = Profiles.forSlot(this, slot)
             c.addView(LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
                 setPadding(0, dp(8), 0, 0)
-                addView(Ui.tv(context, "Ô ${slot + 1}: ${p?.name ?: "—"}", 14f, Ui.TEXT, true), LinearLayout.LayoutParams(0, WRAP, 1f))
-                addView(Ui.btn(context, "Đổi hồ sơ", Ui.GRAY) { pickTileProfile(slot) })
-                addView(Ui.btn(context, "+ Thêm ô", Ui.GRAY) { addTile(slot) }, LinearLayout.LayoutParams(WRAP, WRAP).apply { leftMargin = dp(6) })
+                addView(Ui.tv(context, "Tile ${slot + 1}: ${p?.name ?: "—"}", 14f, Ui.TEXT, true), LinearLayout.LayoutParams(0, WRAP, 1f))
+                addView(Ui.btn(context, "Ganti profil", Ui.GRAY) { pickTileProfile(slot) })
+                addView(Ui.btn(context, "+ Tambah tile", Ui.GRAY) { addTile(slot) }, LinearLayout.LayoutParams(WRAP, WRAP).apply { leftMargin = dp(6) })
             })
         }
-        c.addView(note("Nếu nút “+ Thêm ô” không hiện hộp xác nhận: vuốt xuống bảng phím tắt → biểu tượng bút (Chỉnh sửa) → " +
-            "mục “Ô ứng dụng thứ 3” → giữ và kéo “StretchX 1/2/3” lên khu vực phím tắt. Chạm ô = bật, chạm lại = khôi phục. " +
-            "Giữ lâu ô để mở app."))
+        c.addView(note("Jika tombol “+ Tambah tile” tidak memunculkan kotak konfirmasi: geser ke bawah panel pintasan → ikon pensil (Edit) → " +
+            "bagian “Tile aplikasi pihak ke-3” → tahan dan seret “StretchX 1/2/3” ke area pintasan. Ketuk tile = aktif, ketuk lagi = pulihkan. " +
+            "Tahan lama tile untuk membuka aplikasi."))
         return c
     }
 
     private fun pickTileProfile(slot: Int) {
         val list = Profiles.all(this)
-        if (list.isEmpty()) { toast("Hãy tạo hồ sơ trước"); return }
-        dlg().setTitle("Hồ sơ cho ô ${slot + 1}")
+        if (list.isEmpty()) { toast("Buat profil dulu"); return }
+        dlg().setTitle("Profil untuk tile ${slot + 1}")
             .setItems(list.map { "${it.name} — ${it.summary()}" }.toTypedArray()) { _, i -> prefs.setTile(slot, list[i].id); buildUi() }
             .show()
     }
@@ -676,33 +676,33 @@ class MainActivity : Activity() {
                     Icon.createWithResource(this, R.drawable.ic_tile), mainExecutor
                 ) { r ->
                     toast(when (r) {
-                        2 -> "Đã thêm ô vào phím tắt ✔"
-                        1 -> "Ô này đã có trong phím tắt"
-                        else -> "Chưa thêm — hãy kéo thủ công (xem hướng dẫn bên dưới)"
+                        2 -> "Tile sudah ditambahkan ke pintasan ✔"
+                        1 -> "Tile ini sudah ada di pintasan"
+                        else -> "Belum ditambahkan — seret secara manual (lihat panduan di bawah)"
                     })
                 }
                 return
             } catch (_: Throwable) {}
         }
-        toast("Vuốt xuống bảng phím tắt → biểu tượng bút → kéo “StretchX ${slot + 1}” từ mục “Ô ứng dụng thứ 3” lên trên")
+        toast("Geser ke bawah panel pintasan → ikon pensil → seret “StretchX ${slot + 1}” dari bagian “Tile aplikasi pihak ke-3” ke atas")
     }
 
     // ---- Cửa sổ nổi
     private fun floatCard(): View {
         val can = Settings.canDrawOverlays(this)
-        val c = card("Cửa sổ nổi (pop-up)", Ui.tv(this, if (can) "Quyền hiển thị trên ứng dụng khác: đã cấp ✔" else "Cần cấp quyền hiển thị trên ứng dụng khác.", 13f, if (can) Ui.OK else Ui.TEXT))
-        if (!can) c.addView(row(Ui.btn(this, "Cấp quyền") { grantOverlay() }))
+        val c = card("Jendela Mengambang (pop-up)", Ui.tv(this, if (can) "Izin tampil di atas aplikasi lain: sudah diberikan ✔" else "Perlu memberikan izin tampil di atas aplikasi lain.", 13f, if (can) Ui.OK else Ui.TEXT))
+        if (!can) c.addView(row(Ui.btn(this, "Beri Izin") { grantOverlay() }))
         c.addView(row(
-            Ui.btn(this, "Bật cửa sổ nổi") { startFloat() },
-            Ui.btn(this, "Tắt", Ui.GRAY) { stopService(Intent(this, FloatingService::class.java)) }
+            Ui.btn(this, "Aktifkan jendela mengambang") { startFloat() },
+            Ui.btn(this, "Matikan", Ui.GRAY) { stopService(Intent(this, FloatingService::class.java)) }
         ))
-        c.addView(Ui.switchRow(this, "Ẩn/hiện bằng Volume −", "Nhấn đúp Volume − khi đang chơi (cần Shizuku)", prefs.volHide) {
+        c.addView(Ui.switchRow(this, "Sembunyikan/tampilkan dengan Volume −", "Tekan Volume − dua kali saat bermain (butuh Shizuku)", prefs.volHide) {
             prefs.volHide = !prefs.volHide
             if (FloatingService.running)
                 startService(Intent(this, FloatingService::class.java).setAction(FloatingService.ACTION_KEYS))
             buildUi()
         })
-        c.addView(note("Bong bóng nổi kéo thả được: chạm để mở thanh chỉnh 1.00x–1.50x, hàng hồ sơ nhanh và nút Reset. Thông báo có nút “Reset màn hình”, “Ẩn/Hiện” và “Tắt”."))
+        c.addView(note("Gelembung mengambang bisa diseret: ketuk untuk membuka bilah pengatur 1.00x–1.50x, baris profil cepat, dan tombol Reset. Notifikasi memiliki tombol “Reset layar”, “Sembunyikan/Tampilkan”, dan “Matikan”."))
         return c
     }
 
@@ -712,9 +712,9 @@ class MainActivity : Activity() {
     }
 
     private fun startFloat() {
-        if (!Settings.canDrawOverlays(this)) { grantOverlay(); toast("Hãy cấp quyền rồi bấm lại"); return }
+        if (!Settings.canDrawOverlays(this)) { grantOverlay(); toast("Berikan izin dulu lalu ketuk lagi"); return }
         askNotifPermission()
         startForegroundService(Intent(this, FloatingService::class.java))
-        toast("Đã bật bong bóng nổi")
+        toast("Gelembung mengambang sudah diaktifkan")
     }
 }

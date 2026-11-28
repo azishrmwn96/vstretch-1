@@ -17,7 +17,7 @@ import android.os.SystemClock
 
 /**
  * PHIÊN GAME BẢO VỆ: mở game với hồ sơ đã chọn; khi bạn thoát game, màn hình TỰ trở về bình thường,
- * quay lại game thì tự kéo giãn lại. Phiên kết thúc khi game bị tắt hẳn hoặc bấm "Kết thúc & khôi phục".
+ * quay lại game thì tự kéo giãn lại. Phiên kết thúc khi game bị tắt hẳn hoặc bấm "Akhiri & Pulihkan".
  *
  * Theo dõi game bằng lệnh shell (qua Shizuku) mỗi ~2 giây: activity đang hiện + pid của game.
  * Nếu không đọc được activity đang hiện thì chỉ dựa vào pid (game còn chạy = coi như đang chơi).
@@ -26,7 +26,7 @@ class SessionService : Service() {
     private val h = Handler(Looper.getMainLooper())
     private var pkg = ""
     private var label = ""
-    private var prof = Profile("", "Hiện tại", 1f)
+    private var prof = Profile("", "Saat Ini", 1f)
     private var state = ST_WAIT
     private var busy = false
     private var started = false
@@ -45,7 +45,7 @@ class SessionService : Service() {
         h.removeCallbacks(tick)
         pkg = pk
         prof = Profile(
-            i.getStringExtra("id") ?: "", i.getStringExtra("name") ?: "Hiện tại",
+            i.getStringExtra("id") ?: "", i.getStringExtra("name") ?: "Saat Ini",
             i.getFloatExtra("k", 1f), i.getBooleanExtra("wide", true), i.getIntExtra("res", 100),
             i.getBooleanExtra("fill", true), i.getBooleanExtra("touch", false)
         )
@@ -132,9 +132,9 @@ class SessionService : Service() {
     // ---------------------------------------------------------------- thông báo
 
     private fun text() = when (state) {
-        ST_WAIT -> "Đang chờ vào $label…"
-        ST_IN -> "Đang chơi $label · màn hình đã kéo giãn (${prof.name})"
-        else -> "Đã rời $label · màn hình bình thường (tự bật lại khi quay về game)"
+        ST_WAIT -> "Menunggu masuk $label…"
+        ST_IN -> "Sedang bermain $label · layar sudah diregangkan (${prof.name})"
+        else -> "Sudah keluar dari $label · layar normal (otomatis aktif lagi saat kembali ke game)"
     }
 
     private fun build(): Notification {
@@ -144,17 +144,17 @@ class SessionService : Service() {
         )
         return Notification.Builder(this, "session")
             .setSmallIcon(R.drawable.ic_stat)
-            .setContentTitle("StretchX · phiên game")
+            .setContentTitle("StretchX · sesi game")
             .setContentText(text())
             .setStyle(Notification.BigTextStyle().bigText(text()))
-            .addAction(Notification.Action.Builder(Icon.createWithResource(this, android.R.drawable.ic_menu_revert), "Kết thúc & khôi phục", stop).build())
+            .addAction(Notification.Action.Builder(Icon.createWithResource(this, android.R.drawable.ic_menu_revert), "Akhiri & Pulihkan", stop).build())
             .setOngoing(true)
             .build()
     }
 
     private fun startFg() {
         val nm = getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel("session", "Phiên game StretchX", NotificationManager.IMPORTANCE_LOW))
+        nm.createNotificationChannel(NotificationChannel("session", "Sesi Game StretchX", NotificationManager.IMPORTANCE_LOW))
         if (Build.VERSION.SDK_INT >= 29) startForeground(2, build(), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
         else startForeground(2, build())
     }

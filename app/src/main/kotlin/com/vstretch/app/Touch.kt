@@ -56,8 +56,8 @@ object Touch {
     private var devId = 0
     private var injTarget: Any? = null
     private var injMethod: Method? = null
-    private var injHow = "chưa khởi tạo"
-    private var info = "chưa chạy"
+    private var injHow = "belum diinisialisasi"
+    private var info = "belum berjalan"
     private var err = ""
     private var injected = 0L
     @Volatile private var failStreak = 0
@@ -71,12 +71,12 @@ object Touch {
         baseSizeOverride: Boolean, baseDensityOverride: Boolean
     ): String = synchronized(lock) {
         if (!on) {
-            if (running) stopLocked("tắt theo yêu cầu")
-            return@synchronized "OK: sửa cảm ứng đang tắt"
+            if (running) stopLocked("dimatikan atas permintaan")
+            return@synchronized "OK: perbaiki sentuhan sedang mati"
         }
-        if (lnW <= 0 || lnH <= 0 || pw <= 0 || ph <= 0) return@synchronized "ERR: kích thước không hợp lệ"
+        if (lnW <= 0 || lnH <= 0 || pw <= 0 || ph <= 0) return@synchronized "ERR: ukuran tidak valid"
         cfg = Cfg(lnW, lnH, pw, ph, baseW, baseH, baseDpi, baseSizeOverride, baseDensityOverride)
-        if (running) return@synchronized "OK: đã cập nhật ánh xạ cảm ứng ($info)"
+        if (running) return@synchronized "OK: pemetaan sentuhan sudah diperbarui ($info)"
         startLocked()
     }
 
@@ -84,13 +84,13 @@ object Touch {
         val c = cfg
         val d = tdev
         buildString {
-            appendLine("Trạng thái: ${if (running) "ĐANG CHẠY" else "tắt"} — $info")
-            appendLine("Thiết bị chạm: ${if (d == null) "—" else "${d.path} “${d.name}” X[${d.minX}..${d.maxX}] Y[${d.minY}..${d.maxY}]"} (deviceId=$devId)")
-            appendLine("Thiết bị Volume: ${if (keyPaths.isEmpty()) "không thấy" else keyPaths.joinToString()}")
-            appendLine("Chèn sự kiện: $injHow")
-            appendLine("Đã chèn: $injected · lỗi liên tiếp: $failStreak · xoay: $rot")
-            appendLine("Cấu hình: ${if (c == null) "—" else "logic ${c.lnW}×${c.lnH}, panel ${c.pw}×${c.ph}"}")
-            if (err.isNotEmpty()) append("Lỗi gần nhất: $err")
+            appendLine("Status: ${if (running) "SEDANG BERJALAN" else "mati"} — $info")
+            appendLine("Perangkat sentuh: ${if (d == null) "—" else "${d.path} “${d.name}” X[${d.minX}..${d.maxX}] Y[${d.minY}..${d.maxY}]"} (deviceId=$devId)")
+            appendLine("Perangkat Volume: ${if (keyPaths.isEmpty()) "tidak ditemukan" else keyPaths.joinToString()}")
+            appendLine("Penyisipan event: $injHow")
+            appendLine("Sudah disisipkan: $injected · error beruntun: $failStreak · rotasi: $rot")
+            appendLine("Konfigurasi: ${if (c == null) "—" else "logic ${c.lnW}×${c.lnH}, panel ${c.pw}×${c.ph}"}")
+            if (err.isNotEmpty()) append("Error terakhir: $err")
         }
     }
 
@@ -100,20 +100,20 @@ object Touch {
         err = ""
         val d = findDevices() ?: return "ERR: $err"
         val ie = initInjector()
-        if (ie != null) return "ERR: không có đường chèn sự kiện chạm ($ie)"
-        val fis = try { FileInputStream(d.path) } catch (t: Throwable) { return "ERR: không mở được ${d.path}: ${root(t)}" }
+        if (ie != null) return "ERR: tidak ada jalur penyisipan event sentuh ($ie)"
+        val fis = try { FileInputStream(d.path) } catch (t: Throwable) { return "ERR: tidak bisa membuka ${d.path}: ${root(t)}" }
         try { grab(fis.fd) } catch (t: Throwable) {
             try { fis.close() } catch (_: Throwable) {}
-            return "ERR: ROM không cho giữ thiết bị chạm (EVIOCGRAB): ${root(t)}"
+            return "ERR: ROM tidak mengizinkan menahan perangkat sentuh (EVIOCGRAB): ${root(t)}"
         }
         tdev = d; devId = findDeviceId(d.name); touchIn = fis
         injected = 0; failStreak = 0; running = true
-        info = "đang chạy trên ${d.path} (${d.name})"
+        info = "sedang berjalan di ${d.path} (${d.name})"
         threads.clear()
         threads += spawn("sx-touch") { readLoop(fis, d) }
         threads += spawn("sx-rot") { rotLoop() }
         for (p in keyPaths) threads += spawn("sx-key") { keyLoop(p) }
-        return "OK: $info; bấm Volume+ $EMERGENCY_PRESSES lần để khôi phục khẩn cấp"
+        return "OK: $info; tekan Volume+ $EMERGENCY_PRESSES kali untuk pemulihan darurat"
     }
 
     private fun stopLocked(why: String) {
@@ -125,7 +125,7 @@ object Touch {
         for (t in threads) t.interrupt()
         threads.clear()
         cfg = null
-        info = "đã dừng: $why"
+        info = "sudah berhenti: $why"
     }
 
     private fun spawn(name: String, f: () -> Unit): Thread = Thread({ f() }, name).apply { isDaemon = true; start() }
@@ -162,7 +162,7 @@ object Touch {
                 bestDirect = direct
             }
         }
-        if (best == null) err = "không thấy màn hình cảm ứng (giao thức đa điểm B) trong `getevent -lp`"
+        if (best == null) err = "tidak menemukan layar sentuh (protokol multi-touch B) di `getevent -lp`"
         return best
     }
 
@@ -223,16 +223,16 @@ object Touch {
                         }
                     } else if (type == 0 && code == 0) {               // SYN_REPORT
                         if (!flush(m, d)) {
-                            synchronized(lock) { if (running) stopLocked("chèn sự kiện thất bại liên tiếp — đã trả cảm ứng về như cũ ($err)") }
+                            synchronized(lock) { if (running) stopLocked("penyisipan event gagal beruntun — sentuhan sudah dikembalikan seperti semula ($err)") }
                             return
                         }
                     }
                 }
             }
         } catch (t: Throwable) {
-            if (running) err = "đọc cảm ứng: ${root(t)}"
+            if (running) err = "baca sentuhan: ${root(t)}"
         } finally {
-            synchronized(lock) { if (touchIn === fis && running) stopLocked("luồng đọc dừng${if (err.isEmpty()) "" else ": $err"}") }
+            synchronized(lock) { if (touchIn === fis && running) stopLocked("thread baca berhenti${if (err.isEmpty()) "" else ": $err"}") }
         }
     }
 
@@ -340,11 +340,11 @@ object Touch {
 
     private fun emergency(why: String) {
         val c = cfg
-        synchronized(lock) { if (running) stopLocked("KHẨN CẤP: $why") }
+        synchronized(lock) { if (running) stopLocked("DARURAT: $why") }
         try { if (c != null) Sf.set(c.lnW, c.lnH, c.pw, c.ph, false) } catch (_: Throwable) {}
         val size = if (c != null && c.baseSizeOverride && c.baseW > 0 && c.baseH > 0) "wm size ${c.baseW}x${c.baseH}" else "wm size reset"
         val density = if (c != null && c.baseDensityOverride && c.baseDpi > 0) "wm density ${c.baseDpi}" else "wm density reset"
         try { ProcessBuilder("sh", "-c", "$size; $density").redirectErrorStream(true).start().waitFor() } catch (_: Throwable) {}
-        info = "KHẨN CẤP ($why): đã nhả cảm ứng và khôi phục wm size/density ban đầu"
+        info = "DARURAT ($why): sentuhan sudah dilepas dan wm size/density awal dipulihkan"
     }
 }

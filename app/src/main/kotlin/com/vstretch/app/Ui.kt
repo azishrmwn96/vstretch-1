@@ -168,7 +168,7 @@ object Ui {
         setOnClickListener { onClick() }
     }
 
-    /** Ô tính năng lớn (kiểu "Tính năng chính"): tiêu đề + mô tả + trạng thái BẬT/TẮT, chạm để đổi. */
+    /** Ô tính năng lớn (kiểu "Fitur Utama"): tiêu đề + mô tả + trạng thái BẬT/TẮT, chạm để đổi. */
     fun feature(c: Context, title: String, sub: String, on: Boolean, onClick: () -> Unit) = LinearLayout(c).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(dp(c, 10), dp(c, 10), dp(c, 10), dp(c, 10))
@@ -176,7 +176,7 @@ object Ui {
                      else CutDrawable(CARD, LINE, dp(c, 1).toFloat(), dp(c, 10).toFloat())
         addView(tv(c, title, 11f, if (on) TEXT else MUTED, true).apply { letterSpacing = 0.05f })
         addView(tv(c, sub, 10f, DIM).apply { setPadding(0, dp(c, 2), 0, dp(c, 6)) })
-        addView(tv(c, if (on) "● BẬT" else "○ TẮT", 10f, if (on) RED else DIM, true))
+        addView(tv(c, if (on) "● AKTIF" else "○ MATI", 10f, if (on) RED else DIM, true))
         isClickable = true
         setOnClickListener { onClick() }
     }

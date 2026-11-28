@@ -13,7 +13,7 @@ import android.widget.Toast
 /**
  * Ô PHÍM TẮT NHANH (Quick Settings). Mỗi ô gắn với 1 hồ sơ kéo giãn đã lưu:
  * chạm = bật hồ sơ (sáng), chạm lần nữa = khôi phục màn hình. Không cần mở app, không cần kéo tay.
- * Có 3 ô (StretchX 1/2/3); chọn hồ sơ cho từng ô trong app (mục "Phím tắt nhanh").
+ * Có 3 ô (StretchX 1/2/3); chọn hồ sơ cho từng ô trong app (mục "Pintasan Cepat").
  */
 abstract class BaseTile(private val slot: Int) : TileService() {
     private val h = Handler(Looper.getMainLooper())
@@ -35,7 +35,7 @@ abstract class BaseTile(private val slot: Int) : TileService() {
         if (p == null) { openApp(); return }
         waitShizuku(6) { ready ->
             if (!ready) {
-                toast("Cần bật Shizuku và cấp quyền cho StretchX")
+                toast("Perlu aktifkan Shizuku dan beri izin untuk StretchX")
                 openApp()
             } else {
                 busy = true; render()
@@ -62,11 +62,11 @@ abstract class BaseTile(private val slot: Int) : TileService() {
         t.icon = Icon.createWithResource(this, R.drawable.ic_tile)
         t.state = if (on) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
         val sub = when {
-            busy -> "Đang áp dụng…"
-            p == null -> "Chưa có hồ sơ"
-            !Shizu.granted() -> "Cần Shizuku"
-            on -> "StretchX · Đang bật"
-            else -> "StretchX · Tắt"
+            busy -> "Menerapkan…"
+            p == null -> "Belum ada profil"
+            !Shizu.granted() -> "Perlu Shizuku"
+            on -> "StretchX · Aktif"
+            else -> "StretchX · Mati"
         }
         if (Build.VERSION.SDK_INT >= 29) t.subtitle = sub
         t.updateTile()

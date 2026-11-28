@@ -20,8 +20,8 @@ data class Profile(
     val fill: Boolean = true,
     val touch: Boolean = false
 ) {
-    fun summary(): String = fmtK(k) + " · " + (if (wide) "Rộng" else "Hẹp") +
-        (if (res < 100) " · $res%" else "") + (if (!fill) " · có viền" else "") + (if (touch) " · cảm ứng" else "")
+    fun summary(): String = fmtK(k) + " · " + (if (wide) "Lebar" else "Sempit") +
+        (if (res < 100) " · $res%" else "") + (if (!fill) " · ada bezel" else "") + (if (touch) " · sentuhan" else "")
 }
 
 /** Một game trong danh sách; [profile] rỗng = dùng cài đặt đang chỉnh. */
@@ -149,7 +149,7 @@ object Games {
  * gọi Engine rồi ghi nhớ hồ sơ đang dùng. [src] = nơi gọi (app/tile/float/game), chỉ để gỡ lỗi. Callback luôn ở main thread.
  */
 object Actions {
-    fun failed(m: String) = m.startsWith("ERR") || m.startsWith("Cần")
+    fun failed(m: String) = m.startsWith("ERR") || m.startsWith("Perlu")
     fun warn(m: String) = failed(m) || m.contains("⚠")
 
     /** Bật một hồ sơ. */

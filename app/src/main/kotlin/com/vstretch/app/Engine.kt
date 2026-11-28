@@ -36,7 +36,7 @@ object Engine {
     fun apply(ctx: Context, k: Float, wide: Boolean, res: Int, cb: (String) -> Unit) {
         val app = ctx.applicationContext
         val p = Prefs(app)
-        if (!Shizu.granted()) { cb("Cần bật Shizuku và cấp quyền cho StretchX"); return }
+        if (!Shizu.granted()) { cb("Perlu aktifkan Shizuku dan beri izin untuk StretchX"); return }
         refresh(app) { d ->
             if (!p.active) {
                 val previousBaseDpi = p.baseDpi
@@ -67,8 +67,8 @@ object Engine {
                     main.postDelayed({
                         stretch(app, plan, d, p.fill && !plan.isDefault) { sMsg ->
                             refresh(app) {
-                                val head = if (plan.isDefault) "Đã khôi phục thiết lập trước đó"
-                                           else "Đã áp dụng ${plan.wmSize} @${plan.density}dpi (${fmtK(plan.k)})"
+                                val head = if (plan.isDefault) "Pengaturan sebelumnya sudah dipulihkan"
+                                           else "${plan.wmSize} @${plan.density}dpi (${fmtK(plan.k)}) sudah diterapkan"
                                 cb("$head\n$sMsg")
                             }
                         }
@@ -87,8 +87,8 @@ object Engine {
         Shizu.call({ it.setStretch(lnW, lnH, d.physW, d.physH, fill) }) { r ->
             stretchMsg = r
             val head = when {
-                r.startsWith("ERR") -> "⚠ Kéo giãn thật KHÔNG chạy được → vẫn còn viền đen.\n${r.removePrefix("ERR: ")}\n(Mở “Chẩn đoán” để xem chi tiết)"
-                fill -> "✔ Đã kéo giãn lấp đầy màn hình (không viền đen)"
+                r.startsWith("ERR") -> "⚠ Stretch Asli TIDAK bisa jalan → bezel hitam masih ada.\n${r.removePrefix("ERR: ")}\n(Buka “Diagnostik” untuk detail)"
+                fill -> "✔ Layar sudah terisi penuh dengan stretch (tanpa bezel hitam)"
                 else -> ""
             }
             // Sửa cảm ứng chỉ bật khi hình đã kéo giãn thành công; mọi trường hợp khác đều nhả thiết bị chạm
@@ -103,22 +103,22 @@ object Engine {
                 touchMsg = tr
                 cb(head + when {
                     !wantTouch -> ""
-                    tr.startsWith("ERR") -> "\n⚠ Sửa cảm ứng KHÔNG chạy: ${tr.removePrefix("ERR: ")}"
-                    else -> "\n✔ Đã sửa cảm ứng (2 cạnh ấn/vuốt được). Kẹt cảm ứng: bấm Volume+ 3 lần."
+                    tr.startsWith("ERR") -> "\n⚠ Perbaiki Sentuhan TIDAK jalan: ${tr.removePrefix("ERR: ")}"
+                    else -> "\n✔ Sentuhan sudah diperbaiki (2 sisi bisa ditekan/diusap). Sentuhan macet: tekan Volume+ 3 kali."
                 })
             }
         }
     }
 
     fun diag(cb: (String) -> Unit) {
-        if (!Shizu.granted()) { cb("Shizuku chưa chạy / chưa cấp quyền"); return }
-        Shizu.call({ it.diag() + "\n\n── Sửa cảm ứng ──\n" + it.touchDiag() }) { r -> cb(r + if (stretchMsg.isNotEmpty()) "\n\nKết quả gần nhất: $stretchMsg" else "") }
+        if (!Shizu.granted()) { cb("Shizuku belum berjalan / belum diberi izin"); return }
+        Shizu.call({ it.diag() + "\n\n── Perbaiki Sentuhan ──\n" + it.touchDiag() }) { r -> cb(r + if (stretchMsg.isNotEmpty()) "\n\nHasil terakhir: $stretchMsg" else "") }
     }
 
     fun reset(ctx: Context, cb: (String) -> Unit) {
         val app = ctx.applicationContext
         val p = Prefs(app)
-        if (!Shizu.granted()) { cb("Cần Shizuku để reset (hoặc chạy: adb shell wm size reset)"); return }
+        if (!Shizu.granted()) { cb("Perlu Shizuku untuk reset (atau jalankan: adb shell wm size reset)"); return }
         Shizu.call({ it.setTouch(false, 0, 0, 0, 0, 0, 0, 0, false, false) }) {}   // nhả cảm ứng TRƯỚC khi đổi lại hiển thị
         refresh(app) { d ->
             Shizu.exec(restoreCommand(p, d)) {
@@ -131,8 +131,8 @@ object Engine {
                             Shizu.call({ it.setStretch(fin.physW, fin.physH, fin.physW, fin.physH, false) }) { r ->
                                 stretchMsg = r
                                 val (dpi, _) = restoreDensity(p, fin)
-                                cb("Đã reset về thiết lập màn hình trước khi áp dụng StretchX (${fin.curDpi} dpi" +
-                                    (if (fin.curDpi != dpi && p.resetDpi > 0) " — ROM không nhận $dpi dpi" else "") + ")")
+                                cb("Sudah direset ke pengaturan layar sebelum StretchX diterapkan (${fin.curDpi} dpi" +
+                                    (if (fin.curDpi != dpi && p.resetDpi > 0) " — ROM tidak menerima $dpi dpi" else "") + ")")
                             }
                         }
                     }

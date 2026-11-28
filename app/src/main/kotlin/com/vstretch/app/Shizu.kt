@@ -51,11 +51,11 @@ object Shizu {
 
     /** Chạy [block] trên service shell (luồng nền), trả kết quả về main thread. */
     fun call(block: (IShell) -> String, done: (String) -> Unit) {
-        if (!granted()) { main.post { done("ERR: Shizuku chưa chạy hoặc chưa cấp quyền") }; return }
+        if (!granted()) { main.post { done("ERR: Shizuku belum berjalan atau belum diberi izin") }; return }
         val job: () -> Unit = {
             val r = try {
                 val s = svc
-                if (s == null) "ERR: service chưa sẵn sàng" else block(s)
+                if (s == null) "ERR: service belum siap" else block(s)
             } catch (t: Throwable) { "ERR: ${t.message}" }
             main.post { done(r) }
         }
